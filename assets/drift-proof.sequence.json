@@ -1,0 +1,166 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "An Admin added by hand: two plans",
+  "legend": {
+   "mode": "hidden"
+  },
+  "output": "drift-proof.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "feedback_links": false
+ },
+ "participants": [
+  {
+   "id": "person",
+   "type": "external",
+   "label": "Person",
+   "sublabel": "outside Terraform"
+  },
+  {
+   "id": "api",
+   "type": "cloud",
+   "label": "Fabric API",
+   "sublabel": "one workspace each"
+  },
+  {
+   "id": "off",
+   "type": "backend",
+   "label": "microsoft/fabric",
+   "sublabel": "one assignment"
+  },
+  {
+   "id": "fg",
+   "type": "security",
+   "label": "fabricguard",
+   "sublabel": "whole list"
+  }
+ ],
+ "segments": [
+  {
+   "from": 152,
+   "to": 350,
+   "label": "Official resource only"
+  },
+  {
+   "from": 356,
+   "to": 622,
+   "label": "workspace_access"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "off",
+   "to": "api",
+   "y": 180,
+   "label": "apply: group A, Contributor",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "person",
+   "to": "api",
+   "y": 214,
+   "label": "adds group B as Admin",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "off",
+   "to": "api",
+   "y": 248,
+   "label": "plan: reads its assignment",
+   "variant": "default"
+  },
+  {
+   "id": "m4",
+   "from": "api",
+   "to": "off",
+   "y": 282,
+   "label": "group A unchanged",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "off",
+   "to": "person",
+   "y": 316,
+   "label": "No changes (exit 0)",
+   "variant": "security"
+  },
+  {
+   "id": "m6",
+   "from": "fg",
+   "to": "api",
+   "y": 384,
+   "label": "apply: the full access list",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m7",
+   "from": "person",
+   "to": "api",
+   "y": 418,
+   "label": "adds group B as Admin",
+   "variant": "security"
+  },
+  {
+   "id": "m8",
+   "from": "fg",
+   "to": "api",
+   "y": 452,
+   "label": "plan: reads every role",
+   "variant": "default"
+  },
+  {
+   "id": "m9",
+   "from": "api",
+   "to": "fg",
+   "y": 486,
+   "label": "group B is there too",
+   "variant": "return"
+  },
+  {
+   "id": "m10",
+   "from": "fg",
+   "to": "person",
+   "y": 520,
+   "label": "remove group B (exit 2)",
+   "variant": "security"
+  },
+  {
+   "id": "m11",
+   "from": "fg",
+   "to": "api",
+   "y": 554,
+   "label": "apply: remove group B",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m12",
+   "from": "fg",
+   "to": "person",
+   "y": 588,
+   "label": "next plan: No changes",
+   "variant": "return"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "amber",
+   "title": "Why the first plan is quiet",
+   "items": [
+    "fabric_workspace_role_assignment manages one assignment. Other roles are not in its state."
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Where this comes from",
+   "items": [
+    "A run on a real tenant with microsoft/fabric 1.16.0, using two workspaces. See evidence/drift-proof.txt."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "What workspace_access checks before it changes anything",
+  "legend": {
+   "mode": "hidden"
+  },
+  "output": "safety-checks.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "feedback_links": false
+ },
+ "lanes": [
+  {
+   "id": "cfg",
+   "label": "Configuration only"
+  },
+  {
+   "id": "plan",
+   "label": "Plan, and again at apply"
+  },
+  {
+   "id": "apply",
+   "label": "Apply"
+  },
+  {
+   "id": "no",
+   "label": "Stopped",
+   "variant": "exception"
+  }
+ ],
+ "mainPath": [
+  "conf",
+  "list",
+  "read",
+  "type",
+  "self",
+  "write"
+ ],
+ "nodes": [
+  {
+   "id": "conf",
+   "type": "external",
+   "label": "Access list",
+   "sublabel": "from your code",
+   "lane": "cfg",
+   "col": 0
+  },
+  {
+   "id": "list",
+   "type": "security",
+   "label": "List rules",
+   "sublabel": "has an Admin",
+   "tag": "no repeats",
+   "lane": "cfg",
+   "col": 1
+  },
+  {
+   "id": "read",
+   "type": "backend",
+   "label": "Read roles",
+   "sublabel": "from Fabric",
+   "lane": "plan",
+   "col": 2
+  },
+  {
+   "id": "type",
+   "type": "security",
+   "label": "Same type?",
+   "sublabel": "principal_type",
+   "lane": "plan",
+   "col": 3
+  },
+  {
+   "id": "self",
+   "type": "security",
+   "label": "Keeps you?",
+   "sublabel": "caller's own role",
+   "lane": "plan",
+   "col": 4
+  },
+  {
+   "id": "write",
+   "type": "backend",
+   "label": "Write",
+   "sublabel": "adds first",
+   "tag": "one at a time",
+   "lane": "apply",
+   "col": 5
+  },
+  {
+   "id": "r1",
+   "type": "security",
+   "label": "Refused",
+   "sublabel": "no Admin, repeat",
+   "tag": "user, only_groups",
+   "lane": "no",
+   "col": 1
+  },
+  {
+   "id": "r2",
+   "type": "security",
+   "label": "Refused",
+   "sublabel": "wrong type",
+   "lane": "no",
+   "col": 3
+  },
+  {
+   "id": "r3",
+   "type": "security",
+   "label": "Refused",
+   "sublabel": "removes or demotes",
+   "tag": "or unknown caller",
+   "lane": "no",
+   "col": 4
+  },
+  {
+   "id": "r4",
+   "type": "security",
+   "label": "Stops",
+   "sublabel": "error, last Admin",
+   "lane": "no",
+   "col": 5
+  }
+ ],
+ "edges": [
+  {
+   "from": "conf",
+   "to": "list",
+   "label": "check",
+   "variant": "emphasis"
+  },
+  {
+   "from": "list",
+   "to": "read",
+   "label": "passes",
+   "variant": "emphasis"
+  },
+  {
+   "from": "read",
+   "to": "type",
+   "label": "current",
+   "variant": "emphasis"
+  },
+  {
+   "from": "type",
+   "to": "self",
+   "label": "fits",
+   "variant": "emphasis"
+  },
+  {
+   "from": "self",
+   "to": "write",
+   "label": "safe",
+   "variant": "emphasis"
+  },
+  {
+   "from": "list",
+   "to": "r1",
+   "label": "fails",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "from": "type",
+   "to": "r2",
+   "label": "differs",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "from": "self",
+   "to": "r3",
+   "label": "takes yours",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "from": "write",
+   "to": "r4",
+   "label": "halts",
+   "variant": "security",
+   "role": "error"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Your own access",
+   "items": [
+    "The caller is the oid claim of the token. allow_self_removal = true skips this refusal.",
+    "Access through a group cannot be checked; you get a warning instead."
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Order of writes",
+   "items": [
+    "New Admins first, then other adds and changes, then removals. Your own access goes last."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Warnings, not refusals",
+   "items": [
+    "On first apply the plan lists what will be removed. If roles cannot be read at plan time, the checks run at apply."
+   ]
+  }
+ ]
+}
