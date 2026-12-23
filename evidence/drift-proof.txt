@@ -1,0 +1,214 @@
+Drift proof, 2026-12-23T09:18Z, Terraform v1.14.9
+
+## Official resource only: apply
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # fabric_workspace.this will be created
+  + resource "fabric_workspace" "this" {
+      + capacity_assignment_progress   = (known after apply)
+      + capacity_region                = (known after apply)
+      + description                    = ""
+      + display_name                   = "ws-guard-proof-official-1798017503"
+      + id                             = (known after apply)
+      + onelake_endpoints              = (known after apply)
+      + skip_capacity_state_validation = false
+      + type                           = (known after apply)
+    }
+
+  # fabric_workspace_role_assignment.engineers will be created
+  + resource "fabric_workspace_role_assignment" "engineers" {
+      + id           = (known after apply)
+      + principal    = {
+          + id   = "<group-a>"
+          + type = "Group"
+        }
+      + role         = "Contributor"
+      + workspace_id = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + workspace_id = (known after apply)
+fabric_workspace.this: Creating...
+fabric_workspace.this: Creation complete after 2s [id=<workspace-1-id>]
+fabric_workspace_role_assignment.engineers: Creating...
+fabric_workspace_role_assignment.engineers: Creation complete after 1s [id=<group-a>]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+workspace_id = "<workspace-1-id>"
+[exit 0, expected 0, 4s]
+
+## Official resource only: add an Admin by hand
+added group B as Admin with the REST API
+  Admin	Group	<group-b>
+  Admin	User	<caller-object-id>
+  Contributor	Group	<group-a>
+
+## Official resource only: plan (exit 0 means Terraform sees no change)
+fabric_workspace.this: Refreshing state... [id=<workspace-1-id>]
+fabric_workspace_role_assignment.engineers: Refreshing state... [id=<group-a>]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[exit 0, expected 0, 2s]
+
+## fabricguard_workspace_access: apply
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # fabric_workspace.this will be created
+  + resource "fabric_workspace" "this" {
+      + capacity_assignment_progress   = (known after apply)
+      + capacity_region                = (known after apply)
+      + description                    = ""
+      + display_name                   = "ws-guard-proof-1798017503"
+      + id                             = (known after apply)
+      + onelake_endpoints              = (known after apply)
+      + skip_capacity_state_validation = false
+      + type                           = (known after apply)
+    }
+
+  # fabricguard_workspace_access.this will be created
+  + resource "fabricguard_workspace_access" "this" {
+      + access             = [
+          + {
+              + principal_id   = "<group-a>"
+              + principal_type = "Group"
+              + role           = "Contributor"
+            },
+          + {
+              + principal_id   = "<caller-object-id>"
+              + principal_type = "User"
+              + role           = "Admin"
+            },
+        ]
+      + allow_self_removal = false
+      + create_incomplete  = false
+      + id                 = (known after apply)
+      + on_destroy         = "keep"
+      + only_groups        = false
+      + workspace_id       = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + workspace_id = (known after apply)
+fabric_workspace.this: Creating...
+fabric_workspace.this: Creation complete after 3s [id=<workspace-2-id>]
+fabricguard_workspace_access.this: Creating...
+fabricguard_workspace_access.this: Creation complete after 1s [id=<workspace-2-id>]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+workspace_id = "<workspace-2-id>"
+[exit 0, expected 0, 10s]
+
+## plan right after apply
+fabric_workspace.this: Refreshing state... [id=<workspace-2-id>]
+fabricguard_workspace_access.this: Refreshing state... [id=<workspace-2-id>]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[exit 0, expected 0, 3s]
+
+## add an Admin by hand
+added group B as Admin with the REST API
+  Admin	Group	<group-b>
+  Admin	User	<caller-object-id>
+  Contributor	Group	<group-a>
+
+## plan (exit 2 means drift was found)
+fabric_workspace.this: Refreshing state... [id=<workspace-2-id>]
+fabricguard_workspace_access.this: Refreshing state... [id=<workspace-2-id>]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # fabricguard_workspace_access.this will be updated in-place
+  ~ resource "fabricguard_workspace_access" "this" {
+      ~ access             = [
+          - {
+              - principal_id   = "<group-b>" -> null
+              - principal_type = "Group" -> null
+              - role           = "Admin" -> null
+            },
+            # (2 unchanged elements hidden)
+        ]
+        id                 = "<workspace-2-id>"
+        # (5 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+[exit 2, expected 2, 4s]
+
+## apply
+fabric_workspace.this: Refreshing state... [id=<workspace-2-id>]
+fabricguard_workspace_access.this: Refreshing state... [id=<workspace-2-id>]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # fabricguard_workspace_access.this will be updated in-place
+  ~ resource "fabricguard_workspace_access" "this" {
+      ~ access             = [
+          - {
+              - principal_id   = "<group-b>" -> null
+              - principal_type = "Group" -> null
+              - role           = "Admin" -> null
+            },
+            # (2 unchanged elements hidden)
+        ]
+        id                 = "<workspace-2-id>"
+        # (5 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+fabricguard_workspace_access.this: Modifying... [id=<workspace-2-id>]
+fabricguard_workspace_access.this: Modifications complete after 1s [id=<workspace-2-id>]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+workspace_id = "<workspace-2-id>"
+[exit 0, expected 0, 5s]
+
+## plan after apply
+fabric_workspace.this: Refreshing state... [id=<workspace-2-id>]
+fabricguard_workspace_access.this: Refreshing state... [id=<workspace-2-id>]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[exit 0, expected 0, 4s]
+
+## roles in Fabric now
+  Admin	User	<caller-object-id>
+  Contributor	Group	<group-a>

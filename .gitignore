@@ -1,0 +1,17 @@
+# Build output
+terraform-provider-fabricguard
+terraform-provider-fabricguard_*
+dist/
+
+# Terraform working files
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+crash.log
+
+# Local tool config
+.claude/
+.DS_Store
