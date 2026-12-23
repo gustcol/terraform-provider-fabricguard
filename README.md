@@ -66,9 +66,8 @@ the other.
 
 ## Quick start
 
-**Not in the Terraform Registry yet.** Until it is, `terraform init` cannot find it. Download the zip for your system from
-[Releases](https://github.com/gustcol/terraform-provider-fabricguard/releases) and use a
-[filesystem mirror](https://developer.hashicorp.com/terraform/cli/config/config-file#explicit-installation-method-configuration).
+The provider is in the [Terraform Registry](https://registry.terraform.io/providers/gustcol/fabricguard/latest), so
+`terraform init` installs it.
 
 You need Terraform 1.8 or later, a Fabric workspace or the right to create one, and the Admin role on it.
 Sign in with `az login`, then:
